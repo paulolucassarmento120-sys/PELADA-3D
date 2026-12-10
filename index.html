@@ -138,7 +138,7 @@ h1 b{color:var(--ama)}
     <h2 id="contaTitulo">Entrar no Pelada 3D</h2>
     <p id="contaMensagem">Crie uma conta para salvar moedas, gols e partidas no ranking.</p>
     <form id="contaForm"><input id="contaApelido" maxlength="20" placeholder="Apelido" autocomplete="nickname" required><input id="contaEmail" type="email" placeholder="E-mail" autocomplete="email" required><input id="contaSenha" type="password" minlength="6" placeholder="Senha (mínimo 6 caracteres)" autocomplete="current-password" required><button type="submit" id="contaEnviar">Entrar</button></form>
-    <div class="conta-acoes"><button type="button" class="conta-link" id="contaAlternar">Criar uma conta</button><button type="button" class="conta-link" id="contaFechar">Continuar sem salvar</button></div>
+    <div class="conta-acoes"><button type="button" class="conta-link" id="contaAlternar">Criar uma conta</button><button type="button" class="conta-link" id="contaFechar">Jogar como convidado</button></div>
   </div>
 </div>
 
@@ -184,7 +184,7 @@ const SUPABASE_KEY='sb_publishable_fDMCtsqotIwNofD8zsZljQ_7d0KZ5nD';
 const supabaseClient=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
 let conta=null,perfil=null,modoConta='entrar',rankingAtual='gols',resultadoEnviado='';
 function contaAviso(t){$('contaMensagem').textContent=t}
-function abrirConta(){$('contaModal').hidden=false;$('contaApelido').required=modoConta==='criar';$('contaTitulo').textContent=modoConta==='criar'?'Criar conta':'Entrar no Pelada 3D';$('contaEnviar').textContent=modoConta==='criar'?'Criar conta':'Entrar';}
+function abrirConta(){$('contaModal').hidden=false;$('contaApelido').required=modoConta==='criar';$('contaApelido').hidden=modoConta!=='criar';$('contaTitulo').textContent=modoConta==='criar'?'Criar conta':'Entrar no Pelada 3D';$('contaMensagem').textContent=modoConta==='criar'?'Use seu e-mail e uma senha. Você poderá jogar como convidado se preferir.':'Entre para salvar seu progresso ou jogue como convidado com um toque.';$('contaEnviar').textContent=modoConta==='criar'?'Criar conta':'Entrar';}
 function fecharConta(){ $('contaModal').hidden=true }
 async function carregarPerfil(){
   if(!conta||!supabaseClient)return;
@@ -199,14 +199,14 @@ async function iniciarConta(){
   supabaseClient.auth.onAuthStateChange((_e,session)=>{conta=session?.user||null;if(conta)setTimeout(carregarPerfil,0)});
 }
 $('contaAlternar').onclick=()=>{modoConta=modoConta==='entrar'?'criar':'entrar';abrirConta()};
-$('contaFechar').onclick=()=>{fecharConta();contaAviso('Você pode jogar sem conta, mas seu progresso ficará apenas neste dispositivo.')};
+$('contaFechar').onclick=()=>{conta={guest:true};fecharConta();$('status').textContent='Modo convidado: o progresso fica neste dispositivo.';};
 $('contaForm').onsubmit=async e=>{e.preventDefault();const email=$('contaEmail').value.trim(),senha=$('contaSenha').value,apelido=limpa($('contaApelido').value);$('contaEnviar').disabled=true;contaAviso('Conectando...');
   const r=modoConta==='criar'?await supabaseClient.auth.signUp({email,password:senha,options:{data:{apelido},emailRedirectTo:window.location.origin}}):await supabaseClient.auth.signInWithPassword({email,password:senha});
   $('contaEnviar').disabled=false;if(r.error){contaAviso(r.error.message.includes('Invalid login')?'E-mail ou senha inválidos.':r.error.message);return}
   if(modoConta==='criar'&&!r.data.session){contaAviso('Conta criada. Confirme o e-mail para entrar.');return}conta=r.data.user;await carregarPerfil();
 };
-async function carregarRanking(tipo='gols'){rankingAtual=tipo;const lista=$('rankingLista');lista.textContent='Carregando...';if(!conta){lista.innerHTML='<div class="ranking-vazio">Entre em uma conta para ver o ranking.</div>';return}const {data,error}=await supabaseClient.from('pelada_ranking_'+tipo).select('colocacao,apelido,gols,moedas,partidas,vitorias').limit(20);if(error){lista.textContent='Não foi possível carregar o ranking.';return}lista.textContent='';if(!data?.length){lista.innerHTML='<div class="ranking-vazio">Ainda não há partidas registradas.</div>';return}data.forEach(x=>{const el=document.createElement('div');el.className='ranking-linha';const valor=tipo==='gols'?x.gols+' gols':tipo==='moedas'?x.moedas+' moedas':x.partidas+' partidas';el.innerHTML='<strong>#'+x.colocacao+'</strong><span>'+String(x.apelido).replace(/[<>&]/g,'')+'</span><span>'+valor+'</span>';lista.append(el)})}
-async function registrarPartida(gols,ganho,venceu,duracao){if(!conta||!supabaseClient||resultadoEnviado===String(S?.m))return;resultadoEnviado=String(S?.m);const {data}=await supabaseClient.rpc('pelada_registrar_partida',{p_gols:gols,p_moedas:ganho,p_venceu:venceu,p_duracao_segundos:duracao});if(data){perfil=data;moedas=data.moedas;$('saldo').textContent=moedas;guardar()}}
+async function carregarRanking(tipo='gols'){rankingAtual=tipo;const lista=$('rankingLista');lista.textContent='Carregando...';if(!conta?.id){lista.innerHTML='<div class="ranking-vazio">Entre em uma conta para ver o ranking.</div>';return}const {data,error}=await supabaseClient.from('pelada_ranking_'+tipo).select('colocacao,apelido,gols,moedas,partidas,vitorias').limit(20);if(error){lista.textContent='Não foi possível carregar o ranking.';return}lista.textContent='';if(!data?.length){lista.innerHTML='<div class="ranking-vazio">Ainda não há partidas registradas.</div>';return}data.forEach(x=>{const el=document.createElement('div');el.className='ranking-linha';const valor=tipo==='gols'?x.gols+' gols':tipo==='moedas'?x.moedas+' moedas':x.partidas+' partidas';el.innerHTML='<strong>#'+x.colocacao+'</strong><span>'+String(x.apelido).replace(/[<>&]/g,'')+'</span><span>'+valor+'</span>';lista.append(el)})}
+async function registrarPartida(gols,ganho,venceu,duracao){if(!conta?.id||!supabaseClient||resultadoEnviado===String(S?.m))return;resultadoEnviado=String(S?.m);const {data}=await supabaseClient.rpc('pelada_registrar_partida',{p_gols:gols,p_moedas:ganho,p_venceu:venceu,p_duracao_segundos:duracao});if(data){perfil=data;moedas=data.moedas;$('saldo').textContent=moedas;guardar()}}
 const L=90,W=56,GW=12,GH=3.6,R=.42;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, hyp=Math.hypot, rnd=Math.random;
 const num=(v,d=0)=>Number.isFinite(v)?v:d;
