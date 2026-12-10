@@ -3,7 +3,7 @@
 #contaModal{position:fixed;inset:0;z-index:30;display:flex;background:#050a12dd;overflow:auto;padding:16px;box-sizing:border-box}
 #contaModal[hidden]{display:none!important}.conta-caixa{margin:auto;width:100%;max-width:390px;display:flex;flex-direction:column;gap:10px;background:#0e1926;border:2px solid var(--ama);border-radius:10px;padding:18px;box-sizing:border-box}.conta-caixa h2{margin:0;color:var(--ama);font:italic 800 30px var(--titulo);text-transform:uppercase}.conta-caixa p{margin:0;color:var(--fraco)}.conta-caixa form{display:flex;flex-direction:column;gap:8px}.conta-caixa input{background:#08101a;border:1px solid var(--linha);border-radius:6px;padding:10px}.conta-caixa button[type=submit]{background:var(--ama);color:var(--noite);font-weight:700}.conta-acoes{display:flex;gap:8px;flex-wrap:wrap}.conta-acoes button{flex:1}.conta-link{background:transparent;border:0;text-decoration:underline;padding:4px}.ranking-lista{display:flex;flex-direction:column;gap:6px}.ranking-linha{display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center;background:#0f1d2d;border:1px solid var(--linha);border-radius:5px;padding:8px}.ranking-linha strong{color:var(--ama)}.ranking-vazio{color:var(--fraco);padding:12px 0}
 </style></head><body>
-<title>Pelada 3D</title>
+<title>Rankboll</title>
 <meta name="claude:search" content="Jogo de futebol 3D em terceira pessoa no navegador, em português, com lobby, salas, dois times, bots e partidas online. Dá para driblar, passar, chutar e correr, no teclado ou no toque. Futsal, futebol arcade, soccer game.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:ital,wght@0,700;1,800&display=swap">
@@ -116,7 +116,7 @@ h1 b{color:var(--ama)}
 
 <section id="lobby">
   <header class="lt">
-    <div class="perfil"><h1>Pelada <b>3D</b></h1><input id="nome" maxlength="12" autocomplete="off" aria-label="Apelido"></div>
+    <div class="perfil"><h1>Rank<b>boll</b></h1><input id="nome" maxlength="12" autocomplete="off" aria-label="Apelido"></div>
     <div class="direita"><span id="moedas"><i class="moeda"></i><span id="saldo">0</span></span><button id="contaBtn" type="button">Conta</button><claude-header></claude-header></div>
   </header>
   <nav class="menu"><button id="abrirSala" aria-pressed="true">Sala</button><button id="abrirLoja" aria-pressed="false">Loja</button><button id="abrirRanking" aria-pressed="false">Rank</button></nav>
@@ -135,7 +135,7 @@ h1 b{color:var(--ama)}
 
 <div id="contaModal" role="dialog" aria-modal="true" aria-label="Conta do jogador" hidden>
   <div class="conta-caixa">
-    <h2 id="contaTitulo">Entrar no Pelada 3D</h2>
+    <h2 id="contaTitulo">Entrar no Rankboll</h2>
     <p id="contaMensagem">Crie uma conta para salvar moedas, gols e partidas no ranking.</p>
     <form id="contaForm"><input id="contaApelido" maxlength="20" placeholder="Apelido" autocomplete="nickname" required><input id="contaEmail" type="email" placeholder="E-mail" autocomplete="email" required><input id="contaSenha" type="password" minlength="6" placeholder="Senha (mínimo 6 caracteres)" autocomplete="current-password" required><button type="submit" id="contaEnviar">Entrar</button></form>
     <div class="conta-acoes"><button type="button" class="conta-link" id="contaRapida">Conta rápida sem e-mail</button><button type="button" class="conta-link" id="contaAlternar">Usar e-mail</button><button type="button" class="conta-link" id="contaFechar">Jogar como convidado</button></div>
@@ -185,7 +185,7 @@ const supabaseClient=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
 let conta=null,perfil=null,modoConta='entrar',rankingAtual='gols',resultadoEnviado='';
 function contaAviso(t){$('contaMensagem').textContent=t}
 function atualizarContaBotao(){if(!$('contaBtn'))return;$('contaBtn').textContent=conta?.id?'Sair da conta':'Conta'}
-function abrirConta(){$('contaModal').hidden=false;$('contaApelido').required=modoConta==='criar';$('contaApelido').hidden=modoConta!=='criar';$('contaTitulo').textContent=modoConta==='criar'?'Criar conta':'Entrar no Pelada 3D';$('contaMensagem').textContent=modoConta==='criar'?'Use seu e-mail e uma senha. Você poderá jogar como convidado se preferir.':'Entre para salvar seu progresso ou jogue como convidado com um toque.';$('contaEnviar').textContent=modoConta==='criar'?'Criar conta':'Entrar';}
+function abrirConta(){$('contaModal').hidden=false;$('contaApelido').required=modoConta==='criar';$('contaApelido').hidden=modoConta!=='criar';$('contaTitulo').textContent=modoConta==='criar'?'Criar conta':'Entrar no Rankboll';$('contaMensagem').textContent=modoConta==='criar'?'Use seu e-mail e uma senha. Você poderá jogar como convidado se preferir.':'Entre para salvar seu progresso ou jogue como convidado com um toque.';$('contaEnviar').textContent=modoConta==='criar'?'Criar conta':'Entrar';}
 function fecharConta(){ $('contaModal').hidden=true;atualizarContaBotao() }
 async function carregarPerfil(){
   if(!conta||!supabaseClient)return;
