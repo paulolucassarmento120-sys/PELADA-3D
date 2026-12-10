@@ -1,4 +1,8 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+#contaModal{position:fixed;inset:0;z-index:30;display:flex;background:#050a12dd;overflow:auto;padding:16px;box-sizing:border-box}
+#contaModal[hidden]{display:none!important}.conta-caixa{margin:auto;width:100%;max-width:390px;display:flex;flex-direction:column;gap:10px;background:#0e1926;border:2px solid var(--ama);border-radius:10px;padding:18px;box-sizing:border-box}.conta-caixa h2{margin:0;color:var(--ama);font:italic 800 30px var(--titulo);text-transform:uppercase}.conta-caixa p{margin:0;color:var(--fraco)}.conta-caixa form{display:flex;flex-direction:column;gap:8px}.conta-caixa input{background:#08101a;border:1px solid var(--linha);border-radius:6px;padding:10px}.conta-caixa button[type=submit]{background:var(--ama);color:var(--noite);font-weight:700}.conta-acoes{display:flex;gap:8px;flex-wrap:wrap}.conta-acoes button{flex:1}.conta-link{background:transparent;border:0;text-decoration:underline;padding:4px}.ranking-lista{display:flex;flex-direction:column;gap:6px}.ranking-linha{display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center;background:#0f1d2d;border:1px solid var(--linha);border-radius:5px;padding:8px}.ranking-linha strong{color:var(--ama)}.ranking-vazio{color:var(--fraco);padding:12px 0}
+</style></head><body>
 <title>Pelada 3D</title>
 <meta name="claude:search" content="Jogo de futebol 3D em terceira pessoa no navegador, em português, com lobby, salas, dois times, bots e partidas online. Dá para driblar, passar, chutar e correr, no teclado ou no toque. Futsal, futebol arcade, soccer game.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -115,7 +119,7 @@ h1 b{color:var(--ama)}
     <div class="perfil"><h1>Pelada <b>3D</b></h1><input id="nome" maxlength="12" autocomplete="off" aria-label="Apelido"></div>
     <div class="direita"><span id="moedas"><i class="moeda"></i><span id="saldo">0</span></span><claude-header></claude-header></div>
   </header>
-  <nav class="menu"><button id="abrirSala" aria-pressed="true">Sala</button><button id="abrirLoja" aria-pressed="false">Loja</button></nav>
+  <nav class="menu"><button id="abrirSala" aria-pressed="true">Sala</button><button id="abrirLoja" aria-pressed="false">Loja</button><button id="abrirRanking" aria-pressed="false">Rank</button></nav>
   <aside class="painel" id="pSala">
     <div class="linha" id="salas"><span class="rot">Sala</span></div>
     <div class="times"><button class="time t0" id="tm0"></button><button class="time t1" id="tm1"></button></div>
@@ -123,10 +127,20 @@ h1 b{color:var(--ama)}
     <details><summary>Como jogar</summary><p class="nota">Computador: clique no campo para mirar com o mouse; WASD move, botão esquerdo ou Espaço chuta (segure e aperte A/D para dar curva), botão direito ou E passa, Q dá carrinho, Shift corre (inclusive enquanto chuta), R solta a super, C trava a câmera na bola. Celular: arraste a tela para mirar; segure Chute e mova o analógico para os lados para dar curva. Correr liga com um toque e desliga com outro.</p></details>
   </aside>
   <aside class="painel" id="pLoja" hidden></aside>
+  <aside class="painel" id="pRanking" hidden><div class="linha"><span class="rot">Ranking</span><button data-ranking="gols">Gols</button><button data-ranking="moedas">Moedas</button><button data-ranking="partidas">Partidas</button></div><div id="rankingLista" class="ranking-lista"></div></aside>
   <p id="status" role="status"></p>
   <button id="jogar">Começar partida</button>
   <div id="etiquetas"></div>
 </section>
+
+<div id="contaModal" role="dialog" aria-modal="true" aria-label="Conta do jogador" hidden>
+  <div class="conta-caixa">
+    <h2 id="contaTitulo">Entrar no Pelada 3D</h2>
+    <p id="contaMensagem">Crie uma conta para salvar moedas, gols e partidas no ranking.</p>
+    <form id="contaForm"><input id="contaApelido" maxlength="20" placeholder="Apelido" autocomplete="nickname" required><input id="contaEmail" type="email" placeholder="E-mail" autocomplete="email" required><input id="contaSenha" type="password" minlength="6" placeholder="Senha (mínimo 6 caracteres)" autocomplete="current-password" required><button type="submit" id="contaEnviar">Entrar</button></form>
+    <div class="conta-acoes"><button type="button" class="conta-link" id="contaAlternar">Criar uma conta</button><button type="button" class="conta-link" id="contaFechar">Continuar sem salvar</button></div>
+  </div>
+</div>
 
 <div id="mod" role="dialog" aria-modal="true" aria-label="Mod menu" hidden>
   <div class="caixa">
@@ -165,6 +179,34 @@ h1 b{color:var(--ama)}
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
+const SUPABASE_URL='https://gqoljiwxvuduwocmugcl.supabase.co';
+const SUPABASE_KEY='sb_publishable_fDMCtsqotIwNofD8zsZljQ_7d0KZ5nD';
+const supabaseClient=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
+let conta=null,perfil=null,modoConta='entrar',rankingAtual='gols',resultadoEnviado='';
+function contaAviso(t){$('contaMensagem').textContent=t}
+function abrirConta(){$('contaModal').hidden=false;$('contaApelido').required=modoConta==='criar';$('contaTitulo').textContent=modoConta==='criar'?'Criar conta':'Entrar no Pelada 3D';$('contaEnviar').textContent=modoConta==='criar'?'Criar conta':'Entrar';}
+function fecharConta(){ $('contaModal').hidden=true }
+async function carregarPerfil(){
+  if(!conta||!supabaseClient)return;
+  const apelido=limpa($('nome').value||'Craque'+(10+rnd()*89|0));
+  const {data,error}=await supabaseClient.rpc('pelada_criar_perfil',{p_apelido:apelido});
+  if(error){contaAviso('Conta conectada, mas não foi possível carregar o perfil.');return}
+  perfil=data;nome=perfil.apelido;$('nome').value=nome;moedas=perfil.moedas;$('saldo').textContent=moedas;guardar();fecharConta();pintarLobby();
+}
+async function iniciarConta(){
+  if(!supabaseClient)return;
+  const {data}=await supabaseClient.auth.getSession();conta=data.session?.user||null;if(conta)await carregarPerfil();else abrirConta();
+  supabaseClient.auth.onAuthStateChange((_e,session)=>{conta=session?.user||null;if(conta)setTimeout(carregarPerfil,0)});
+}
+$('contaAlternar').onclick=()=>{modoConta=modoConta==='entrar'?'criar':'entrar';abrirConta()};
+$('contaFechar').onclick=()=>{fecharConta();contaAviso('Você pode jogar sem conta, mas seu progresso ficará apenas neste dispositivo.')};
+$('contaForm').onsubmit=async e=>{e.preventDefault();const email=$('contaEmail').value.trim(),senha=$('contaSenha').value,apelido=limpa($('contaApelido').value);$('contaEnviar').disabled=true;contaAviso('Conectando...');
+  const r=modoConta==='criar'?await supabaseClient.auth.signUp({email,password:senha,options:{data:{apelido}}}):await supabaseClient.auth.signInWithPassword({email,password:senha});
+  $('contaEnviar').disabled=false;if(r.error){contaAviso(r.error.message.includes('Invalid login')?'E-mail ou senha inválidos.':r.error.message);return}
+  if(modoConta==='criar'&&!r.data.session){contaAviso('Conta criada. Confirme o e-mail para entrar.');return}conta=r.data.user;await carregarPerfil();
+};
+async function carregarRanking(tipo='gols'){rankingAtual=tipo;const lista=$('rankingLista');lista.textContent='Carregando...';if(!conta){lista.innerHTML='<div class="ranking-vazio">Entre em uma conta para ver o ranking.</div>';return}const {data,error}=await supabaseClient.from('pelada_ranking_'+tipo).select('colocacao,apelido,gols,moedas,partidas,vitorias').limit(20);if(error){lista.textContent='Não foi possível carregar o ranking.';return}lista.textContent='';if(!data?.length){lista.innerHTML='<div class="ranking-vazio">Ainda não há partidas registradas.</div>';return}data.forEach(x=>{const el=document.createElement('div');el.className='ranking-linha';const valor=tipo==='gols'?x.gols+' gols':tipo==='moedas'?x.moedas+' moedas':x.partidas+' partidas';el.innerHTML='<strong>#'+x.colocacao+'</strong><span>'+String(x.apelido).replace(/[<>&]/g,'')+'</span><span>'+valor+'</span>';lista.append(el)})}
+async function registrarPartida(gols,ganho,venceu,duracao){if(!conta||!supabaseClient||resultadoEnviado===String(S?.m))return;resultadoEnviado=String(S?.m);const {data}=await supabaseClient.rpc('pelada_registrar_partida',{p_gols:gols,p_moedas:ganho,p_venceu:venceu,p_duracao_segundos:duracao});if(data){perfil=data;moedas=data.moedas;$('saldo').textContent=moedas;guardar()}}
 const L=90,W=56,GW=12,GH=3.6,R=.42;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, hyp=Math.hypot, rnd=Math.random;
 const num=(v,d=0)=>Number.isFinite(v)?v:d;
@@ -625,9 +667,8 @@ function pintarLoja(){const el=$('pLoja');el.textContent='';
     l.append(olha,acao);c.append(h,t,l);el.append(c)});
   if(!presente){const g=document.createElement('button');g.textContent='Resgatar presente: +500 moedas';g.onclick=()=>{moedas+=PRECO;presente=true;guardar();$('saldo').textContent=moedas;pintarLoja()};el.prepend(g)}
   const n=document.createElement('p');n.className='nota';n.textContent='Moedas são só do jogo. Terminar uma partida dá 100, cada gol do seu time dá 25 e vencer dá mais 150.';el.append(n)}
-function abrir(a){aba=a;ver=null;$('pSala').hidden=a!=='sala';$('pLoja').hidden=a!=='loja';
-  $('abrirSala').setAttribute('aria-pressed',a==='sala');$('abrirLoja').setAttribute('aria-pressed',a==='loja');if(a==='loja')pintarLoja()}
-$('abrirSala').onclick=()=>abrir('sala');$('abrirLoja').onclick=()=>abrir('loja');
+function abrir(a){aba=a;ver=null;$('pSala').hidden=a!=='sala';$('pLoja').hidden=a!=='loja';$('pRanking').hidden=a!=='ranking';$('abrirSala').setAttribute('aria-pressed',a==='sala');$('abrirLoja').setAttribute('aria-pressed',a==='loja');$('abrirRanking').setAttribute('aria-pressed',a==='ranking');if(a==='loja')pintarLoja();if(a==='ranking')carregarRanking(rankingAtual)}
+$('abrirSala').onclick=()=>abrir('sala');$('abrirLoja').onclick=()=>abrir('loja');$('abrirRanking').onclick=()=>abrir('ranking');document.querySelectorAll('[data-ranking]').forEach(b=>b.onclick=()=>carregarRanking(b.dataset.ranking));
 $('saldo').textContent=moedas;
 
 /* mod menu: três toques no nome do jogo + código */
@@ -648,6 +689,7 @@ function pintarMods(){const el=$('poderes');el.textContent='';
     botao(nome_+(mods[k]?': ligado':': desligado'),()=>mods[k]=!mods[k],mods[k]);
   const n=document.createElement('p');n.className='nota';n.textContent='Os poderes da partida funcionam quando você joga sozinho ou é o anfitrião (★). A super precisa de um personagem com super.';el.append(n)}
 $('jogar').onclick=()=>{
+  if(!conta){modoConta='entrar';abrirConta();return}
   try{ac=ac||new AudioContext();ac.resume()}catch(e){}
   const m=membros(),h=anfitriao(m);
   if(h.me){souHost=true;fora=0;pronto=false;S=newMatch(dur);atribuir(S,m);entrar();publicar()}
@@ -1017,7 +1059,7 @@ function hud(eu){
   const bu=$('bu'),temSuper=eu>=0&&s.rc[eu];bu.hidden=!temSuper;
   if(temSuper){const k=Math.round(s.p[eu].su*100);bu.classList.toggle('pronta',k>=100);bu.style.background=`conic-gradient(#f5a800 ${k}%,#0e1926dd 0)`;
     bu.textContent=k<100?'Super '+k+'%':toque?'Super!':'Super! (R)'}
-  if(s.ph==='fim'&&pago!==s.m&&eu>=0){pago=s.m;const t=team(eu),g=100+25*s.sc[t]+(s.sc[t]>s.sc[1-t]?150:0);moedas+=g;guardar();$('dica').dataset.ganho=g}
+  if(s.ph==='fim'&&pago!==s.m&&eu>=0){pago=s.m;const t=team(eu),g=100+25*s.sc[t]+(s.sc[t]>s.sc[1-t]?150:0),meusGols=s.sc[t],venceu=s.sc[t]>s.sc[1-t];moedas+=g;guardar();$('saldo').textContent=moedas;$('dica').dataset.ganho=g;registrarPartida(meusGols,g,venceu,s.d)}
   const a=s.ph==='gol'?'Gol do '+(s.next?'Amarelo':'Azul')+'!':s.ph==='saida'?'Preparar':s.ph==='fim'?(s.sc[0]===s.sc[1]?'Empate!':(s.sc[0]>s.sc[1]?'Amarelo':'Azul')+' venceu!'):'';
   if(a!==aviso){aviso=a;$('aviso').textContent=a}
   $('fim').hidden=s.ph!=='fim';
@@ -1046,7 +1088,7 @@ function loop(now){const dt=Math.min(.05,(now-ant)/1000)||.016;ant=now;
   render(dt);
   if(emPartida&&room&&(envio+=dt)>.05){envio=0;publicar()}
   requestAnimationFrame(loop)}
-pintarLobby();conectar();requestAnimationFrame(loop);
+pintarLobby();conectar();iniciarConta();requestAnimationFrame(loop);
 </script>
 
 </body></html>
