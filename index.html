@@ -117,7 +117,7 @@ h1 b{color:var(--ama)}
 <section id="lobby">
   <header class="lt">
     <div class="perfil"><h1>Pelada <b>3D</b></h1><input id="nome" maxlength="12" autocomplete="off" aria-label="Apelido"></div>
-    <div class="direita"><span id="moedas"><i class="moeda"></i><span id="saldo">0</span></span><claude-header></claude-header></div>
+    <div class="direita"><span id="moedas"><i class="moeda"></i><span id="saldo">0</span></span><button id="contaBtn" type="button">Conta</button><claude-header></claude-header></div>
   </header>
   <nav class="menu"><button id="abrirSala" aria-pressed="true">Sala</button><button id="abrirLoja" aria-pressed="false">Loja</button><button id="abrirRanking" aria-pressed="false">Rank</button></nav>
   <aside class="painel" id="pSala">
@@ -138,7 +138,7 @@ h1 b{color:var(--ama)}
     <h2 id="contaTitulo">Entrar no Pelada 3D</h2>
     <p id="contaMensagem">Crie uma conta para salvar moedas, gols e partidas no ranking.</p>
     <form id="contaForm"><input id="contaApelido" maxlength="20" placeholder="Apelido" autocomplete="nickname" required><input id="contaEmail" type="email" placeholder="E-mail" autocomplete="email" required><input id="contaSenha" type="password" minlength="6" placeholder="Senha (mínimo 6 caracteres)" autocomplete="current-password" required><button type="submit" id="contaEnviar">Entrar</button></form>
-    <div class="conta-acoes"><button type="button" class="conta-link" id="contaAlternar">Criar uma conta</button><button type="button" class="conta-link" id="contaFechar">Jogar como convidado</button></div>
+    <div class="conta-acoes"><button type="button" class="conta-link" id="contaRapida">Criar conta rápida</button><button type="button" class="conta-link" id="contaAlternar">Usar e-mail</button><button type="button" class="conta-link" id="contaFechar">Jogar como convidado</button></div>
   </div>
 </div>
 
@@ -184,8 +184,9 @@ const SUPABASE_KEY='sb_publishable_fDMCtsqotIwNofD8zsZljQ_7d0KZ5nD';
 const supabaseClient=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
 let conta=null,perfil=null,modoConta='entrar',rankingAtual='gols',resultadoEnviado='';
 function contaAviso(t){$('contaMensagem').textContent=t}
+function atualizarContaBotao(){if(!$('contaBtn'))return;$('contaBtn').textContent=conta?.id?'Sair da conta':'Conta'}
 function abrirConta(){$('contaModal').hidden=false;$('contaApelido').required=modoConta==='criar';$('contaApelido').hidden=modoConta!=='criar';$('contaTitulo').textContent=modoConta==='criar'?'Criar conta':'Entrar no Pelada 3D';$('contaMensagem').textContent=modoConta==='criar'?'Use seu e-mail e uma senha. Você poderá jogar como convidado se preferir.':'Entre para salvar seu progresso ou jogue como convidado com um toque.';$('contaEnviar').textContent=modoConta==='criar'?'Criar conta':'Entrar';}
-function fecharConta(){ $('contaModal').hidden=true }
+function fecharConta(){ $('contaModal').hidden=true;atualizarContaBotao() }
 async function carregarPerfil(){
   if(!conta||!supabaseClient)return;
   const apelido=limpa($('nome').value||'Craque'+(10+rnd()*89|0));
@@ -194,11 +195,13 @@ async function carregarPerfil(){
   perfil=data;nome=perfil.apelido;$('nome').value=nome;moedas=perfil.moedas;$('saldo').textContent=moedas;guardar();fecharConta();pintarLobby();
 }
 async function iniciarConta(){
-  if(!supabaseClient)return;
-  const {data}=await supabaseClient.auth.getSession();conta=data.session?.user||null;if(conta)await carregarPerfil();else abrirConta();
-  supabaseClient.auth.onAuthStateChange((_e,session)=>{conta=session?.user||null;if(conta)setTimeout(carregarPerfil,0)});
+  if(!supabaseClient)return;atualizarContaBotao();
+  const {data}=await supabaseClient.auth.getSession();conta=data.session?.user||null;if(conta)await carregarPerfil();else abrirConta();atualizarContaBotao();
+  supabaseClient.auth.onAuthStateChange((_e,session)=>{conta=session?.user||null;atualizarContaBotao();if(conta)setTimeout(carregarPerfil,0)});
 }
+$('contaBtn').onclick=async()=>{if(conta?.id){await supabaseClient.auth.signOut();conta=null;perfil=null;moedas=600;$('saldo').textContent=moedas;modoConta='entrar';abrirConta()}else abrirConta()};
 $('contaAlternar').onclick=()=>{modoConta=modoConta==='entrar'?'criar':'entrar';abrirConta()};
+$('contaRapida').onclick=async()=>{if(!supabaseClient){conta={guest:true};fecharConta();return}$('contaRapida').disabled=true;contaAviso('Criando sua conta automática...');const r=await supabaseClient.auth.signInAnonymously();$('contaRapida').disabled=false;if(r.error){contaAviso('A conta rápida não está ativada ainda. Use convidado ou e-mail.');conta={guest:true};return}conta=r.data.user;nome='Craque'+(10+rnd()*89|0);$('nome').value=nome;await carregarPerfil()};
 $('contaFechar').onclick=()=>{conta={guest:true};fecharConta();$('status').textContent='Modo convidado: o progresso fica neste dispositivo.';};
 $('contaForm').onsubmit=async e=>{e.preventDefault();const email=$('contaEmail').value.trim(),senha=$('contaSenha').value,apelido=limpa($('contaApelido').value);$('contaEnviar').disabled=true;contaAviso('Conectando...');
   const r=modoConta==='criar'?await supabaseClient.auth.signUp({email,password:senha,options:{data:{apelido},emailRedirectTo:window.location.origin}}):await supabaseClient.auth.signInWithPassword({email,password:senha});
