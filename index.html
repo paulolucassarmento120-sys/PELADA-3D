@@ -201,7 +201,7 @@ async function iniciarConta(){
 $('contaAlternar').onclick=()=>{modoConta=modoConta==='entrar'?'criar':'entrar';abrirConta()};
 $('contaFechar').onclick=()=>{fecharConta();contaAviso('Você pode jogar sem conta, mas seu progresso ficará apenas neste dispositivo.')};
 $('contaForm').onsubmit=async e=>{e.preventDefault();const email=$('contaEmail').value.trim(),senha=$('contaSenha').value,apelido=limpa($('contaApelido').value);$('contaEnviar').disabled=true;contaAviso('Conectando...');
-  const r=modoConta==='criar'?await supabaseClient.auth.signUp({email,password:senha,options:{data:{apelido}}}):await supabaseClient.auth.signInWithPassword({email,password:senha});
+  const r=modoConta==='criar'?await supabaseClient.auth.signUp({email,password:senha,options:{data:{apelido},emailRedirectTo:window.location.origin}}):await supabaseClient.auth.signInWithPassword({email,password:senha});
   $('contaEnviar').disabled=false;if(r.error){contaAviso(r.error.message.includes('Invalid login')?'E-mail ou senha inválidos.':r.error.message);return}
   if(modoConta==='criar'&&!r.data.session){contaAviso('Conta criada. Confirme o e-mail para entrar.');return}conta=r.data.user;await carregarPerfil();
 };
